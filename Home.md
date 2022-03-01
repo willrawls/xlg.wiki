@@ -2,7 +2,7 @@ Welcome to the xlg wiki!
 
 # Very much a work in progress
 
-## Qk Scrptr (Quick Scripter)
+## Qk Scrptr (XLG Quick Scripter)
 
   - Note: The  ~~x: syntax was chosen as there is no known programming language/tool that uses ~~xyz: style delimiters
   - This allows us to write c# code that generates C# code without going mad
@@ -71,9 +71,44 @@ Welcome to the xlg wiki!
 		The value of y is '%y%'
 		~~EndString:
 
+## An example script: Extract tweets from a Twitter archive export
 
-## XLG
-- Future
+- In QkScrptr click "Add script"
+- For the name type: Extract full_text tweets
+- Set Input to "File", then enter the full path to the tweet.js file in your archive
+- Set Output to "Notepad"
+- The other fields leave alone
+- In the script editor paste the following code
 
-## GenGen aka Fiver
-- Future
+<pre>
+if(line.Contains("\"full_text\""))
+{
+	var text = line.TokenAt(2, " : ")
+				.Replace("\"", "")
+				.Trim()
+				.TokensBeforeLast(",");
+	Output.Append(" => ");
+	Output.AppendLine(text);
+}
+else if(line.Contains("created_at"))
+{
+	string text = line.TokenAt(2, " : ")
+				.Replace("\"", "")
+				.Trim()
+				.TokensBeforeLast(",")
+				;
+	string date = text.LastToken()
+					+ "-" + text.TokenAt(2)
+					+ "-" + text.TokenAt(3)
+					+ " at " + text.TokenAt(4)
+					;
+	Output.Append(date);
+}
+</pre>
+
+- Click "Run current script" (note: this automatically saves the script and script file)
+- When run, the code is executed for each line in tweet.js looking for lines containing 'full_text' or 'created_at'
+  - When created_at is encountered, the date and time are extracted in a more readable format and sent to the output (no new line sent)
+  - When full_text is encountered, the text content of the tweet is extracted and written to output (new line included)
+- When finished, notepad should open and show you the results, one line per tweet.
+
